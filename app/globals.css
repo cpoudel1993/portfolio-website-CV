@@ -154,17 +154,50 @@
   transform: translateY(-5px);
 }
 
+@keyframes skills-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skills-meter-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.skills-card {
+  animation: skills-card-enter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.skills-meter {
+  transform-origin: left center;
+  animation: skills-meter-grow 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-reveal,
-  .hero-image-frame {
+  .hero-image-frame,
+  .skills-card,
+  .skills-meter {
     animation: none;
   }
 
-  .project-card {
+  .project-card,
+  .skills-card {
     transition: none;
   }
 
-  .project-card:hover {
+  .project-card:hover,
+  .skills-card:hover {
     transform: none;
   }
 }
