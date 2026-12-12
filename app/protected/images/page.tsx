@@ -27,7 +27,7 @@ export default function ImagesPage() {
     setLoading(true)
     const result = await listImages()
     if (result.success) {
-      setImages(result.images)
+      setImages(result.images ?? [])
       setError(null)
     } else {
       setError(result.error || 'Failed to load images')

@@ -2,32 +2,27 @@ import { Metadata } from 'next'
 import { NavigationServer } from '@/components/navigation-server'
 import { AboutSection } from '@/components/about-section'
 import { Footer } from '@/components/footer'
-import { getCachedPublicProfile, getCachedSiteSettings } from '@/lib/public-data'
+import { getCachedSiteSettings } from '@/lib/public-data'
 import { mapSettingsToHomepageContent } from '@/lib/homepage-content'
-import { parseHighlights } from '@/lib/site-content'
 
 export const metadata: Metadata = {
-  title: 'About | Chiranjivi Poudel',
-  description: 'Learn more about Chiranjivi Poudel - Civil Engineer, Production Supervisor, and Web Developer based in Hamilton, New Zealand.',
+  title: 'About',
+  description: 'A personal account of Chiranjivi Poudel’s civil engineering background, work in New Zealand and interest in digital technology.',
   openGraph: {
-    title: 'About | Chiranjivi Poudel',
-    description: 'Learn more about Chiranjivi Poudel - Civil Engineer, Production Supervisor, and Web Developer.',
+    title: 'About',
+    description: 'Chiranjivi Poudel’s civil engineering background and interest in digital technology.',
   },
 }
 
 export default async function AboutPage() {
-  const [settings, profile] = await Promise.all([
-    getCachedSiteSettings(),
-    getCachedPublicProfile(),
-  ])
+  const settings = await getCachedSiteSettings()
   const content = mapSettingsToHomepageContent(settings)
-  const highlights = parseHighlights(settings.home_about_highlights)
 
   return (
     <>
       <NavigationServer />
       <main className="pt-20">
-        <AboutSection content={content} highlights={highlights} profile={profile} />
+        <AboutSection content={content} />
       </main>
       <Footer />
     </>

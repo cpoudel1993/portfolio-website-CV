@@ -1,23 +1,26 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { NavigationServer } from '@/components/navigation-server'
 import { ExperienceSection } from '@/components/experience-section'
 import { Footer } from '@/components/footer'
+import { getCachedExperiences } from '@/lib/public-data'
 
 export const metadata: Metadata = {
-  title: 'Experience | Chiranjivi Poudel',
-  description: 'Professional work experience of Chiranjivi Poudel including roles in production, civil engineering, and customer service.',
+  title: 'Experience',
+  description: 'Work experience shared by Chiranjivi Poudel, with role dates and details shown where available.',
   openGraph: {
-    title: 'Experience | Chiranjivi Poudel',
-    description: 'Professional work experience of Chiranjivi Poudel.',
+    title: 'Experience',
+    description: 'Work experience shared by Chiranjivi Poudel.'
   },
 }
 
-export default function ExperiencePage() {
+export default async function ExperiencePage() {
+  const experiences = await getCachedExperiences()
+
   return (
     <>
       <NavigationServer />
-      <main>
-        <ExperienceSection />
+      <main className="pt-16">
+        <ExperienceSection experiences={experiences} />
       </main>
       <Footer />
     </>

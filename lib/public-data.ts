@@ -170,7 +170,7 @@ export const getCachedProjects = unstable_cache(
   async () => {
     const { data, error } = await createPublicClient()
       .from('projects')
-      .select('id,title,description,image_url,category,live_url,github_url,display_order')
+      .select('id,title,description,image_url,category,details,live_url,github_url,display_order')
       .eq('status', 'published')
       .order('display_order', { ascending: true })
 
