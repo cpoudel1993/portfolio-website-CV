@@ -251,14 +251,6 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
             </a>
           </Button>
 
-          {/* Join v0 */}
-          <Button variant="ghost" size="sm" className="gap-1.5" asChild>
-            <a href="https://v0.app/ref/TP1KBM" target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">Join v0.dev</span>
-            </a>
-          </Button>
-
           {/* Login */}
           <Button size="sm" className="gap-1.5" asChild>
             <Link href="/auth/login">
@@ -370,13 +362,6 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
               <a href="https://drive.google.com/drive/folders/11gfMOdsckoZaRyZvVU75R3ZdVn9-BOWG?usp=sharing" download>
                 <Download className="h-4 w-4" />
                 Download
-              </a>
-            </Button>
-
-            <Button variant="outline" size="sm" className="gap-1.5" asChild>
-              <a href="https://v0.app/ref/TP1KBM" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-3.5 w-3.5" />
-                Join v0.dev
               </a>
             </Button>
 
