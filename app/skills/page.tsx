@@ -1,23 +1,26 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { NavigationServer } from '@/components/navigation-server'
 import { SkillsSection } from '@/components/skills-section'
 import { Footer } from '@/components/footer'
+import { getCachedSkillsData } from '@/lib/public-data'
 
 export const metadata: Metadata = {
-  title: 'Skills | Chiranjivi Poudel',
-  description: 'Technical and professional skills of Chiranjivi Poudel including engineering software, programming, and industry expertise.',
+  title: 'Skills',
+  description: 'Skills and tools recorded by Chiranjivi Poudel across civil engineering, construction and digital technology.',
   openGraph: {
-    title: 'Skills | Chiranjivi Poudel',
-    description: 'Technical and professional skills of Chiranjivi Poudel.',
+  title: 'Skills',
+    description: 'Skills and tools recorded by Chiranjivi Poudel across civil engineering, construction and digital technology.',
   },
 }
 
-export default function SkillsPage() {
+export default async function SkillsPage() {
+  const { skills, categories } = await getCachedSkillsData()
+
   return (
     <>
       <NavigationServer />
-      <main>
-        <SkillsSection />
+      <main className="pt-16">
+        <SkillsSection skills={skills} categories={categories} />
       </main>
       <Footer />
     </>

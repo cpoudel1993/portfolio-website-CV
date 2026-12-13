@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { getCachedPublicProfile, getCachedSiteSettings } from "@/lib/public-data"
 import { parseSocialLinks, getSocialIcon } from "@/lib/site-content"
 
@@ -7,60 +8,39 @@ export async function Footer() {
     getCachedSiteSettings(),
     getCachedPublicProfile(),
   ])
-  const socialLinks = parseSocialLinks(settings.site_social_links)
-  const initials = profile?.initials || 'CP'
-
-  // Only items with a usable link are shown as footer icon buttons.
-  const linkItems = socialLinks.filter((link) => link.href.trim() !== "")
+  const socialLinks = parseSocialLinks(settings.site_social_links).filter((link) => link.href.trim() !== "")
+  const initials = profile?.initials || "CP"
+  const displayName = profile?.display_name || "Chiranjivi Poudel"
 
   return (
-    <footer className="border-t border-border bg-card px-4 py-10">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
-          {/* Brand */}
-          <div>
-            <a href="#home" className="text-lg font-bold text-foreground">
-              {initials.split('')[0]}
-              {initials.split('')[1]}
-              <span className="text-primary">.</span>
-            </a>
-          </div>
+    <footer className="border-t border-border px-5 py-8 sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 sm:flex-row">
+        <Link href="/" className="text-base font-semibold tracking-tight text-foreground" aria-label={`${displayName}, home`}>
+          {initials.slice(0, 2)}<span className="text-primary">.</span>
+        </Link>
 
-          {/* Social Links */}
-          <div className="flex items-center gap-3">
-            {linkItems.map((link) => {
-              const Icon = getSocialIcon(link.icon)
-              const isExternal = link.href.startsWith("http")
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target={isExternal ? "_blank" : undefined}
-                  rel={isExternal ? "noopener noreferrer" : undefined}
-                  aria-label={link.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-all hover:border-primary/30 hover:text-primary hover:bg-primary/5"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              )
-            })}
-          </div>
-        </div>
+        <p className="text-center text-sm text-muted-foreground">
+          © {currentYear} {displayName}
+        </p>
 
-        <div className="mt-8 border-t border-border pt-6 text-center">
-          <p className="text-xs text-muted-foreground">
-            {`\u00A9 ${profile?.display_name || 'Chiranjivi Poudel'} ${currentYear} built by `}
-            <a 
-              href="https://chiranjivipoudel.com.np" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              Chiranjivi Poudel
-            </a>
-            {`. All rights reserved.`}
-          </p>
-        </div>
+        <nav aria-label="Social links" className="flex items-center gap-2">
+          {socialLinks.map((link) => {
+            const Icon = getSocialIcon(link.icon)
+            const isExternal = link.href.startsWith("http")
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                aria-label={link.label}
+                className="flex size-10 items-center justify-center text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon aria-hidden="true" className="size-5" />
+              </a>
+            )
+          })}
+        </nav>
       </div>
     </footer>
   )
