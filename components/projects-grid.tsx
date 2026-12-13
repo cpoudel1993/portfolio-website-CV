@@ -32,11 +32,7 @@ function isValidImageUrl(url: string): boolean {
 export function ProjectsGrid({ projects }: { projects: Project[] }) {
   const categoryOrder = ['Civil Engineering', 'IT', 'Programming', 'Website Hosting', 'Graphic Design', 'Digital Marketing']
   const projectCategories = Array.from(new Set(projects.map((project) => project.category).filter(Boolean) as string[]))
-  const categories = [
-    'All',
-    ...categoryOrder.filter((category) => projectCategories.includes(category)),
-    ...projectCategories.filter((category) => !categoryOrder.includes(category)),
-  ]
+  const categories = ['All', ...categoryOrder, ...projectCategories.filter((category) => !categoryOrder.includes(category))]
   const [activeCategory, setActiveCategory] = useState('All')
   const visibleProjects = activeCategory === 'All' ? projects : projects.filter((project) => project.category === activeCategory)
 
@@ -66,9 +62,13 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
           >
             {project.image_url && isValidImageUrl(project.image_url) ? (
               <div className="relative aspect-video overflow-hidden">
-                <Image src={project.image_url} alt={project.title} fill className="object-cover transition-transform group-hover:scale-105" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={82} />
+                <Image src={project.image_url} alt={project.title} fill className="object-cover transition-transform group-hover:scale-105" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={100} unoptimized />
               </div>
-            ) : null}
+            ) : (
+              <div className="flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 to-primary/5">
+                <p className="px-4 text-center text-sm font-medium text-muted-foreground">{project.title}</p>
+              </div>
+            )}
             <div className="p-5">
               {project.category && <span className="mb-2 inline-block rounded bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{project.category}</span>}
               <h2 className="mb-2 font-semibold text-foreground">{project.title}</h2>

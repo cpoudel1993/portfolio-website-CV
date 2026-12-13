@@ -1,5 +1,6 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,6 +27,7 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    const supabase = createClient()
     setIsLoading(true)
     setError(null)
 
@@ -37,6 +39,7 @@ export default function LoginPage() {
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Unable to sign in.')
+      if (error) throw error
       router.push(getSafeNext())
       router.refresh()
     } catch (error: unknown) {

@@ -12,6 +12,7 @@ import {
   Calendar,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { createClient } from "@/lib/supabase/client"
 
 type Category =
   | "all"
@@ -66,17 +67,55 @@ function rowToImage(row: GalleryRow): GalleryImage {
   }
 }
 
-export function GallerySection({ initialImages }: { initialImages: GalleryRow[] }) {
-  const [images] = useState<GalleryImage[]>(() => initialImages.map(rowToImage))
+export function GallerySection() {
+  const [images, setImages] = useState<GalleryImage[]>([])
+  const [loading, setLoading] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState<Category>("all")
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
-  const visibleCategories = [
-    categories[0],
-    ...categories.slice(1).filter((category) => images.some((image) => image.category === category.value)),
-    ...Array.from(new Set(images.map((image) => image.category)))
-      .filter((value) => !categories.some((category) => category.value === value))
-      .map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) })),
-  ]
+
+  // Initial fetch + realtime subscription so admin changes appear live
+  useEffect(() => {
+    const supabase = createClient()
+    let mounted = true
+
+    const fetchPhotos = async () => {
+      const { data, error } = await supabase
+        .from("gallery_photos")
+        .select(
+          "id, title, location, year, category, image_url, alt, status, sort_order, created_at"
+        )
+        .eq("status", "published")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false })
+
+      if (!mounted) return
+      if (error) {
+        console.error("[v0] gallery fetch error:", error.message)
+        setLoading(false)
+        return
+      }
+      setImages((data ?? []).map(rowToImage))
+      setLoading(false)
+    }
+
+    fetchPhotos()
+
+    const channel = supabase
+      .channel("gallery_photos_public")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "gallery_photos" },
+        () => {
+          fetchPhotos()
+        }
+      )
+      .subscribe()
+
+    return () => {
+      mounted = false
+      supabase.removeChannel(channel)
+    }
+  }, [])
 
   const filteredImages =
     selectedCategory === "all"
@@ -133,17 +172,18 @@ export function GallerySection({ initialImages }: { initialImages: GalleryRow[] 
           <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">
             Photography
           </p>
-          <h1 className="mb-4 text-3xl font-semibold tracking-tight text-foreground text-balance sm:text-4xl">
-            Photo gallery
-          </h1>
+          <h2 className="mb-4 text-3xl font-bold tracking-tight text-foreground text-balance sm:text-4xl">
+            My Collection
+          </h2>
           <p className="mx-auto max-w-2xl text-muted-foreground leading-relaxed">
-            Photos published on this site.
+            Moments captured across Nepal — landscapes, culture, and nature through my lens.
           </p>
+          <div className="mx-auto mt-4 h-1 w-12 rounded-full bg-primary" />
         </div>
 
         {/* Category Filter */}
         <div className="mb-10 flex flex-wrap justify-center gap-2">
-          {visibleCategories.map((cat) => (
+          {categories.map((cat) => (
             <Button
               key={cat.value}
               variant={selectedCategory === cat.value ? "default" : "outline"}
@@ -157,7 +197,16 @@ export function GallerySection({ initialImages }: { initialImages: GalleryRow[] 
         </div>
 
         {/* Gallery Grid */}
-        {filteredImages.length > 0 ? (
+        {loading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="aspect-[4/3] animate-pulse rounded-xl border border-border bg-muted"
+              />
+            ))}
+          </div>
+        ) : filteredImages.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredImages.map((image, index) => (
               <button
@@ -173,8 +222,8 @@ export function GallerySection({ initialImages }: { initialImages: GalleryRow[] 
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  quality={82}
-                  priority={index === 0}
+                  quality={100}
+                  unoptimized
                 />
 
                 {/* Hover Overlay */}
@@ -205,7 +254,7 @@ export function GallerySection({ initialImages }: { initialImages: GalleryRow[] 
               No photos in this category yet.
             </p>
             <p className="mt-1 text-sm text-muted-foreground/70">
-              No photos have been published yet.
+              Check back soon for new captures.
             </p>
           </div>
         )}

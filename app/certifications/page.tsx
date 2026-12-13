@@ -1,26 +1,23 @@
-import type { Metadata } from 'next'
+import { Metadata } from 'next'
 import { NavigationServer } from '@/components/navigation-server'
 import { CertificationsSection } from '@/components/certifications-section'
 import { Footer } from '@/components/footer'
-import { getCachedCertifications } from '@/lib/public-data'
 
 export const metadata: Metadata = {
-  title: 'Certifications & Training',
-  description: 'Published certifications and training records, with issuing organisations and dates where available.',
+  title: 'Certifications | Chiranjivi Poudel',
+  description: 'Professional certifications and credentials of Chiranjivi Poudel including workplace safety, engineering, and technology certifications.',
   openGraph: {
-  title: 'Certifications & Training',
-    description: 'Published certifications and training records, with issuing organisations and dates where available.',
+    title: 'Certifications | Chiranjivi Poudel',
+    description: 'Professional certifications and credentials of Chiranjivi Poudel.',
   },
 }
 
-export default async function CertificationsPage() {
-  const certifications = await getCachedCertifications()
-
+export default function CertificationsPage() {
   return (
     <>
       <NavigationServer />
-      <main className="pt-16">
-        <CertificationsSection certifications={certifications} />
+      <main>
+        <CertificationsSection />
       </main>
       <Footer />
     </>
