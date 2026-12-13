@@ -7,10 +7,10 @@ import Image from 'next/image'
 import { Calendar, Clock, ArrowRight } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Blog',
+  title: 'Blog | Chiranjivi Poudel',
   description: 'Read articles and insights by Chiranjivi Poudel on engineering, technology, and professional development.',
   openGraph: {
-  title: 'Blog',
+    title: 'Blog | Chiranjivi Poudel',
     description: 'Articles and insights by Chiranjivi Poudel.',
   },
 }
@@ -37,7 +37,7 @@ export default async function BlogPage() {
 
             {posts.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-muted-foreground">No posts have been published yet.</p>
+                <p className="text-muted-foreground">No blog posts yet. Check back soon!</p>
               </div>
             ) : (
               <div className="space-y-8">

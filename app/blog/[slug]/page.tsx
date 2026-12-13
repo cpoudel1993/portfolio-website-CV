@@ -18,11 +18,11 @@ export async function generateMetadata({
   const post = await getPost(slug)
 
   if (!post) {
-    return { title: 'Post Not Found' }
+    return { title: 'Post Not Found | Chiranjivi Poudel' }
   }
 
   return {
-    title: post.title,
+    title: `${post.title} | Chiranjivi Poudel`,
     description: post.excerpt || 'Article by Chiranjivi Poudel.',
     openGraph: {
       title: post.title,
