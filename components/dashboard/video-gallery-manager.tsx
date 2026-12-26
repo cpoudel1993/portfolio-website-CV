@@ -433,6 +433,11 @@ export function VideoGalleryManager({ initialVideos, userId }: VideoGalleryManag
                   size="sm"
                   className="flex-1 gap-1.5"
                   onClick={() => toggleStatus(video)}
+                  aria-label={
+                    video.status === "published"
+                      ? `Unpublish ${video.title}`
+                      : `Publish ${video.title}`
+                  }
                   title={
                     video.status === "published"
                       ? "Unpublish (set to draft)"
@@ -453,6 +458,7 @@ export function VideoGalleryManager({ initialVideos, userId }: VideoGalleryManag
                   variant="ghost"
                   size="icon"
                   onClick={() => openEdit(video)}
+                  aria-label={`Edit ${video.title}`}
                   title="Edit"
                 >
                   <Pencil className="h-4 w-4" />
@@ -462,6 +468,7 @@ export function VideoGalleryManager({ initialVideos, userId }: VideoGalleryManag
                   size="icon"
                   className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setConfirmDeleteId(video.id)}
+                  aria-label={`Delete ${video.title}`}
                   title="Delete"
                 >
                   <Trash2 className="h-4 w-4" />
