@@ -66,6 +66,7 @@ VALUES
   ('Projects', '/projects', NULL, 50, false, true, 'main'),
   ('Certifications', '/certifications', '#certifications', 60, false, true, 'main'),
   ('Gallery', '/gallery', '#gallery', 70, false, true, 'main'),
+  ('Videos', '/gallery#videos', NULL, 75, false, true, 'main'),
   ('Blog', '/blog', NULL, 80, false, true, 'main'),
   ('Contact', '/contact', '#contact', 90, false, true, 'main'),
   ('Kharcha', 'https://kharcha.poonamkarki.com.np/auth/login', NULL, 100, true, true, 'main')

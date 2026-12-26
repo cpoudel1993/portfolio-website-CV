@@ -1,3 +1,4 @@
+import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -17,7 +18,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey)
     let loginEmail = loginIdentifier
 
     if (!loginIdentifier.includes('@')) {
@@ -45,6 +45,18 @@ export async function POST(request: NextRequest) {
       loginEmail = userData.user.email
     }
 
+    const pendingCookies: { name: string; value: string; options: CookieOptions }[] = []
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          pendingCookies.splice(0, pendingCookies.length, ...cookiesToSet)
+        },
+      },
+    })
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email: loginEmail,
       password,
@@ -57,19 +69,16 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         success: true,
         user: data.user,
         session: data.session,
       },
-      {
-        status: 200,
-        headers: {
-          'Set-Cookie': `auth-token=${data.session?.access_token}; Path=/; HttpOnly; SameSite=Lax`,
-        },
-      }
+      { status: 200 }
     )
+    pendingCookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
+    return response
   } catch (error) {
     console.error('Login error:', error)
     return NextResponse.json(
