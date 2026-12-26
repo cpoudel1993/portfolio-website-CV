@@ -4,11 +4,11 @@ import { GalleryTabs } from '@/components/gallery-tabs'
 import { Footer } from '@/components/footer'
 
 export const metadata: Metadata = {
-  title: 'Gallery & Video Gallery | Chiranjivi Poudel',
+  title: 'Gallery & Video Gallery',
   description:
     'Photo and video gallery showcasing professional and personal moments of Chiranjivi Poudel.',
   openGraph: {
-  title: 'Gallery & Video Gallery',
+    title: 'Gallery & Video Gallery',
     description: 'Photography and video gallery showcasing professional and personal moments.',
   },
 }
