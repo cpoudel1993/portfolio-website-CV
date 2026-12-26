@@ -24,6 +24,7 @@ const defaultNavLinks: NavLink[] = [
   { label: "Projects", href: "/projects" },
   { label: "Certifications", href: "/certifications", anchor: "#certifications" },
   { label: "Gallery", href: "/gallery", anchor: "#gallery" },
+  { label: "Videos", href: "/gallery#videos" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact", anchor: "#contact" },
   { label: "Kharcha", href: "https://kharcha.poonamkarki.com.np/auth/login", external: true },
@@ -42,6 +43,7 @@ const navLabels: Record<string, string> = {
   Projects: "परियोजनाहरू",
   Certifications: "प्रमाणपत्रहरू",
   Gallery: "ग्यालरी",
+  Videos: "भिडियो",
   Blog: "ब्लग",
   Contact: "सम्पर्क",
   Kharcha: "खर्च",
@@ -161,7 +163,7 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
         </Link>
 
         {/* Desktop Nav Links */}
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {navLinks.map((link) => (
             <li key={link.href}>
               {link.external ? (
@@ -169,7 +171,7 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-muted"
+                  className="flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-muted xl:px-2.5 xl:text-sm"
                 >
                   {displayLabel(link.label)}
                   <ExternalLink className="h-3 w-3" />
@@ -181,7 +183,7 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
                     e.preventDefault()
                     handleAnchorClick(link)
                   }}
-                  className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors xl:px-2.5 xl:text-sm ${
                     getActiveState(link)
                       ? "text-primary bg-primary/10"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -192,7 +194,7 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
               ) : (
                 <Link
                   href={link.href}
-                  className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors xl:px-2.5 xl:text-sm ${
                     getActiveState(link)
                       ? "text-primary bg-primary/10"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -240,7 +242,7 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
           )}
 
           {/* Download CV */}
-          <Button variant="ghost" size="sm" className="gap-1.5" asChild>
+          <Button variant="ghost" size="sm" className="hidden gap-1.5 xl:inline-flex" asChild>
             <a
               href="https://drive.google.com/drive/folders/11gfMOdsckoZaRyZvVU75R3ZdVn9-BOWG?usp=sharing"
               target="_blank"
@@ -286,7 +288,7 @@ export function Navigation({ menuItems, initials = 'CP' }: { menuItems?: NavLink
       {/* Mobile Menu */}
       <div
         className={`overflow-hidden transition-all duration-300 lg:hidden ${
-          isOpen ? "max-h-[500px] border-b border-border" : "max-h-0"
+          isOpen ? "max-h-[80vh] overflow-y-auto border-b border-border" : "max-h-0"
         }`}
       >
         <div className="space-y-1 bg-background/95 backdrop-blur-xl px-4 pb-4">

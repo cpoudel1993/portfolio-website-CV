@@ -1,14 +1,15 @@
 import { Metadata } from 'next'
 import { NavigationServer } from '@/components/navigation-server'
-import { GallerySection } from '@/components/gallery-section'
+import { GalleryTabs } from '@/components/gallery-tabs'
 import { Footer } from '@/components/footer'
 
 export const metadata: Metadata = {
-  title: 'Gallery | Chiranjivi Poudel',
-  description: 'Photo gallery showcasing professional and personal moments of Chiranjivi Poudel.',
+  title: 'Gallery & Video Gallery | Chiranjivi Poudel',
+  description:
+    'Photo and video gallery showcasing professional and personal moments of Chiranjivi Poudel.',
   openGraph: {
-    title: 'Gallery | Chiranjivi Poudel',
-    description: 'Photo gallery showcasing professional and personal moments.',
+  title: 'Gallery & Video Gallery',
+    description: 'Photography and video gallery showcasing professional and personal moments.',
   },
 }
 
@@ -17,7 +18,7 @@ export default function GalleryPage() {
     <>
       <NavigationServer />
       <main className="pt-20">
-        <GallerySection />
+        <GalleryTabs />
       </main>
       <Footer />
     </>

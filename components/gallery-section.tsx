@@ -165,7 +165,7 @@ export function GallerySection() {
   const focusedImage = focusedIndex !== null ? filteredImages[focusedIndex] : null
 
   return (
-    <section id="gallery" className="px-4 py-20 lg:py-28">
+    <section id="gallery" className="px-4 pb-20 pt-12 lg:pb-28 lg:pt-16">
       <div className="mx-auto max-w-6xl">
         {/* Section Header */}
         <div className="mb-14 text-center">
