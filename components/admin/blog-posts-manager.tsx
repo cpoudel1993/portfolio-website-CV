@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useMemo } from 'react'
+import { useState, useTransition, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Pencil,
@@ -11,6 +11,11 @@ import {
   AlertCircle,
   X,
   Calendar,
+  ImagePlus,
+  Link2,
+  FileUp,
+  Upload,
+  Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -78,6 +83,21 @@ export function BlogPostsManager({ posts: initialPosts }: { posts: BlogPost[] })
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [status, setStatus] = useState<Status>(null)
 
+  const contentRef = useRef<HTMLTextAreaElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const pdfInputRef = useRef<HTMLInputElement>(null)
+  const coverInputRef = useRef<HTMLInputElement>(null)
+  const cursorRef = useRef<{ start: number; end: number } | null>(null)
+
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [uploadingPdf, setUploadingPdf] = useState(false)
+  const [uploadingCover, setUploadingCover] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const [linkPanelOpen, setLinkPanelOpen] = useState(false)
+  const [linkText, setLinkText] = useState('')
+  const [linkUrl, setLinkUrl] = useState('')
+  const [linkError, setLinkError] = useState<string | null>(null)
+
   const posts = initialPosts
 
   const filtered = useMemo(() => {
@@ -115,6 +135,7 @@ export function BlogPostsManager({ posts: initialPosts }: { posts: BlogPost[] })
     setEditing(null)
     setForm(emptyForm)
     setTagsInput('')
+    resetEditorHelpers()
     setDialogOpen(true)
   }
 
@@ -131,7 +152,143 @@ export function BlogPostsManager({ posts: initialPosts }: { posts: BlogPost[] })
       published_at: p.published_at,
     })
     setTagsInput((p.tags ?? []).join(', '))
+    resetEditorHelpers()
     setDialogOpen(true)
+  }
+
+  const resetEditorHelpers = () => {
+    cursorRef.current = null
+    setUploadError(null)
+    setLinkPanelOpen(false)
+    setLinkText('')
+    setLinkUrl('')
+    setLinkError(null)
+  }
+
+  const uploadFile = async (file: File, folder: string) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('folder', folder)
+    const res = await fetch('/api/upload', { method: 'POST', body: fd })
+    const result = await res.json()
+    if (!res.ok) throw new Error(result.error || 'Upload failed')
+    return result.url as string
+  }
+
+  const insertMarkdown = (snippet: string, block = true) => {
+    const current = contentRef.current?.value ?? form.content ?? ''
+    const selection = cursorRef.current ?? { start: current.length, end: current.length }
+    const start = Math.min(selection.start, current.length)
+    const end = Math.min(selection.end, current.length)
+    const before = current.slice(0, start)
+    const after = current.slice(end)
+    const prefix = block && before && !before.endsWith('\n') ? '\n' : ''
+    const suffix = block && after && !after.startsWith('\n') ? '\n' : ''
+    const next = `${before}${prefix}${snippet}${suffix}${after}`
+    setForm((prev) => ({ ...prev, content: next }))
+    const cursor = before.length + prefix.length + snippet.length + suffix.length
+    cursorRef.current = { start: cursor, end: cursor }
+    requestAnimationFrame(() => {
+      const el = contentRef.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(cursor, cursor)
+    })
+  }
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please select an image file (JPG, PNG, WebP, GIF).')
+      return
+    }
+    setUploadError(null)
+    setUploadingPhoto(true)
+    try {
+      const url = await uploadFile(file, 'blog')
+      const alt = file.name.replace(/\.[^.]+$/, '').replace(/[[\]]/g, '').trim() || 'Photo'
+      insertMarkdown(`![${alt}](${url})`)
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Photo upload failed.')
+    } finally {
+      setUploadingPhoto(false)
+    }
+  }
+
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.type !== 'application/pdf') {
+      setUploadError('Please select a PDF file.')
+      return
+    }
+    setUploadError(null)
+    setUploadingPdf(true)
+    try {
+      const url = await uploadFile(file, 'blog')
+      const label = file.name.replace(/[[\]]/g, '').trim() || 'PDF document'
+      insertMarkdown(`[${label}](${url})`)
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'PDF upload failed.')
+    } finally {
+      setUploadingPdf(false)
+    }
+  }
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please select an image file (JPG, PNG, WebP, GIF).')
+      return
+    }
+    setUploadError(null)
+    setUploadingCover(true)
+    try {
+      const url = await uploadFile(file, 'blog')
+      setForm((prev) => ({ ...prev, cover_image: url }))
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Cover image upload failed.')
+    } finally {
+      setUploadingCover(false)
+    }
+  }
+
+  const openLinkPanel = () => {
+    const el = contentRef.current
+    const selected =
+      el && el.selectionEnd > el.selectionStart ? el.value.slice(el.selectionStart, el.selectionEnd) : ''
+    setLinkText(selected)
+    setLinkUrl('')
+    setLinkError(null)
+    setLinkPanelOpen(true)
+  }
+
+  const handleInsertLink = () => {
+    const rawUrl = linkUrl.trim()
+    if (!rawUrl) {
+      setLinkError('Enter a link URL.')
+      return
+    }
+    if (/^[a-z][a-z0-9+.-]*:/i.test(rawUrl) && !/^(https?:|mailto:|tel:)/i.test(rawUrl)) {
+      setLinkError('Only http(s), mailto, and tel links are allowed.')
+      return
+    }
+    const normalized = /^(https?:\/\/|mailto:|tel:|\/|#)/i.test(rawUrl) ? rawUrl : `https://${rawUrl}`
+    const label = (linkText.trim() || normalized).replace(/[[\]]/g, '')
+    const safeUrl = normalized
+      .replace(/\s/g, '%20')
+      .replace(/\(/g, '%28')
+      .replace(/\)/g, '%29')
+    insertMarkdown(`[${label}](${safeUrl})`, false)
+    setLinkPanelOpen(false)
+    setLinkText('')
+    setLinkUrl('')
+    setLinkError(null)
   }
 
   const handleTitleChange = (val: string) => {
@@ -344,7 +501,7 @@ export function BlogPostsManager({ posts: initialPosts }: { posts: BlogPost[] })
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? 'Edit Post' : 'New Post'}</DialogTitle>
             <DialogDescription>
@@ -387,24 +544,180 @@ export function BlogPostsManager({ posts: initialPosts }: { posts: BlogPost[] })
               </div>
 
               <div className="col-span-2">
-                <Label htmlFor="content">Content (Markdown supported)</Label>
-                <Textarea
-                  id="content"
-                  rows={8}
-                  value={form.content ?? ''}
-                  onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  placeholder="Write your post here..."
-                />
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="content">Content</Label>
+                  <span className="text-xs text-muted-foreground">
+                    Markdown · photos, links &amp; PDFs
+                  </span>
+                </div>
+                <div className="mt-1.5 overflow-hidden rounded-lg border border-input">
+                  <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/40 px-2 py-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 gap-1.5 px-2.5 text-xs"
+                      onClick={() => photoInputRef.current?.click()}
+                      disabled={uploadingPhoto || uploadingPdf}
+                    >
+                      {uploadingPhoto ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ImagePlus className="h-3.5 w-3.5" />
+                      )}
+                      {uploadingPhoto ? 'Uploading photo...' : 'Add Photo'}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 gap-1.5 px-2.5 text-xs"
+                      onClick={() => (linkPanelOpen ? setLinkPanelOpen(false) : openLinkPanel())}
+                      disabled={uploadingPhoto || uploadingPdf}
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      Add Link
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 gap-1.5 px-2.5 text-xs"
+                      onClick={() => pdfInputRef.current?.click()}
+                      disabled={uploadingPhoto || uploadingPdf}
+                    >
+                      {uploadingPdf ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <FileUp className="h-3.5 w-3.5" />
+                      )}
+                      {uploadingPdf ? 'Uploading PDF...' : 'Attach PDF'}
+                    </Button>
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handlePhotoUpload}
+                    />
+                    <input
+                      ref={pdfInputRef}
+                      type="file"
+                      accept="application/pdf"
+                      className="hidden"
+                      onChange={handlePdfUpload}
+                    />
+                  </div>
+
+                  {linkPanelOpen && (
+                    <div className="space-y-2 border-b border-border bg-muted/20 px-3 py-3">
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div>
+                          <Label htmlFor="link-text" className="text-xs">
+                            Link text
+                          </Label>
+                          <Input
+                            id="link-text"
+                            value={linkText}
+                            onChange={(e) => setLinkText(e.target.value)}
+                            placeholder="Read the full article"
+                            className="mt-1 h-8"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="link-url" className="text-xs">
+                            URL
+                          </Label>
+                          <Input
+                            id="link-url"
+                            value={linkUrl}
+                            onChange={(e) => setLinkUrl(e.target.value)}
+                            placeholder="https://..."
+                            className="mt-1 h-8"
+                          />
+                        </div>
+                      </div>
+                      {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+                      <div className="flex gap-2">
+                        <Button type="button" size="sm" onClick={handleInsertLink} className="h-8 text-xs">
+                          Insert link
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setLinkPanelOpen(false)}
+                          className="h-8 text-xs"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <Textarea
+                    id="content"
+                    ref={contentRef}
+                    rows={10}
+                    value={form.content ?? ''}
+                    onChange={(e) => setForm({ ...form, content: e.target.value })}
+                    onSelect={(e) => {
+                      const el = e.currentTarget
+                      cursorRef.current = { start: el.selectionStart, end: el.selectionEnd }
+                    }}
+                    placeholder={'Write your post here...\n\nUse the toolbar above to add photos, links, and PDF attachments.'}
+                    className="max-h-80 min-h-48 rounded-none border-0 bg-transparent focus-visible:ring-0"
+                  />
+                </div>
+                {uploadError && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    {uploadError}
+                  </p>
+                )}
               </div>
 
               <div className="col-span-2">
-                <Label htmlFor="cover_image">Cover Image URL</Label>
-                <Input
-                  id="cover_image"
-                  value={form.cover_image ?? ''}
-                  onChange={(e) => setForm({ ...form, cover_image: e.target.value })}
-                  placeholder="https://..."
-                />
+                <Label htmlFor="cover_image">Cover Image</Label>
+                <div className="mt-1.5 flex gap-2">
+                  <Input
+                    id="cover_image"
+                    value={form.cover_image ?? ''}
+                    onChange={(e) => setForm({ ...form, cover_image: e.target.value })}
+                    placeholder="https://... or upload a photo"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => coverInputRef.current?.click()}
+                    disabled={uploadingCover}
+                    className="shrink-0 gap-1.5"
+                  >
+                    {uploadingCover ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Upload className="h-4 w-4" />
+                    )}
+                    {uploadingCover ? 'Uploading...' : 'Upload'}
+                  </Button>
+                  <input
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleCoverUpload}
+                  />
+                </div>
+                {form.cover_image && (
+                  <div className="mt-2 h-32 w-48 overflow-hidden rounded-lg border border-border bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={form.cover_image}
+                      alt="Cover preview"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="col-span-2">
