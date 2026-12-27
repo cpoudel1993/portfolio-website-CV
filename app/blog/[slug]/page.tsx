@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { NavigationServer } from '@/components/navigation-server'
 import { Footer } from '@/components/footer'
+import { BlogPostContent } from '@/components/blog-post-content'
 import { getCachedBlogPost } from '@/lib/public-data'
 import { Calendar, Clock, ArrowLeft } from 'lucide-react'
 
@@ -117,9 +118,7 @@ export default async function BlogPostPage({
 
             {/* Content */}
             {post.content ? (
-              <div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-semibold prose-a:text-primary whitespace-pre-wrap leading-relaxed text-foreground">
-                {post.content}
-              </div>
+              <BlogPostContent content={post.content} />
             ) : post.excerpt ? (
               <p className="text-lg leading-relaxed text-muted-foreground">{post.excerpt}</p>
             ) : (
